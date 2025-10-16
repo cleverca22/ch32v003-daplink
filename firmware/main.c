@@ -18,6 +18,9 @@
 #include "log.h"
 #include "rv003usb.h"
 
+#define WS2812DMA_IMPLEMENTATION
+#include "ws2812b_dma_spi_led_driver.h"
+
 #include "DAP_config.h"
 
 #include "DAP.h"
@@ -69,6 +72,7 @@ static Ring_t s_resp = {0};
 
 static Stats_t s_stats = {0};
 static uint8_t active_endpoint = 1;
+uint8_t leds[6] = {0};
 
 //------------------------------------------------------------------------------
 // Module static function prototypes
@@ -95,6 +99,8 @@ int main(void)
 
     funGpioInitAll();
 
+    WS2812BDMAInit();
+
     const bool debuggerAttached = !WaitForDebuggerToAttach(1000);
     if (debuggerAttached)
     {
@@ -112,6 +118,7 @@ int main(void)
     WDT_Init(0x0FFF, IWDG_Prescaler_128);
 
     uint32_t last_ms = SysTick_ms;
+    uint32_t last_led_ms = SysTick_ms;
 
     while (1)
     {
@@ -122,6 +129,7 @@ int main(void)
 
         if (SysTick_ms - last_ms >= 1000)
         {
+            leds[0] = 1;
             last_ms = SysTick_ms;
             LOGD(TAG, "get=%d set=%d out=%d in=%d control=%d other=%d",
                  s_stats.get,
@@ -131,7 +139,23 @@ int main(void)
                  s_stats.control,
                  s_stats.other);
         }
+        if (SysTick_ms - last_led_ms >= 100) {
+          last_led_ms = SysTick_ms;
+          WS2812BDMAStart(sizeof(leds));
+        }
     }
+}
+
+uint32_t WS2812BLEDCallback(int ledno) {
+  if (ledno >= sizeof(leds)) return 0;
+  int color = leds[ledno];
+  switch (color) {
+  case 0: return 0;
+  case 1: return 0xff00;
+  case 2: return 0xff;
+  case 3: return 0xff0000;
+  default: return 0;
+  }
 }
 
 //------------------------------------------------------------------------------

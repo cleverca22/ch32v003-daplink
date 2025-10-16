@@ -501,6 +501,9 @@ It is recommended to provide the following LEDs for status indication:
  - Running LED: is active when the debugger has put the target device into running state.
 */
 
+
+extern uint8_t leds[];
+
 /** Debug Unit: Set status of Connected LED.
 \param bit status of the Connect LED.
            - 1: Connect LED ON: debugger is connected to CMSIS-DAP Debug Unit.
@@ -508,6 +511,7 @@ It is recommended to provide the following LEDs for status indication:
 */
 __STATIC_INLINE void LED_CONNECTED_OUT(uint32_t bit)
 {
+  leds[1] = bit;
 }
 
 /** Debug Unit: Set status Target Running LED.
@@ -517,6 +521,7 @@ __STATIC_INLINE void LED_CONNECTED_OUT(uint32_t bit)
 */
 __STATIC_INLINE void LED_RUNNING_OUT(uint32_t bit)
 {
+  leds[2] = bit;
 }
 
 ///@}
