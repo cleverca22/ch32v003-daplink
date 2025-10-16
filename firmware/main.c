@@ -68,6 +68,7 @@ static Ring_t s_req = {0};
 static Ring_t s_resp = {0};
 
 static Stats_t s_stats = {0};
+static uint8_t active_endpoint = 1;
 
 //------------------------------------------------------------------------------
 // Module static function prototypes
@@ -258,11 +259,7 @@ void usb_handle_user_in_request(struct usb_endpoint *e, uint8_t *scratchpad, int
     static uint32_t send_index = 0; // current send index
 
     // Make sure we only deal with control messages. Like get/set feature reports.
-    if (endp > 1)
-    {
-        usb_send_empty(tok);
-    }
-    else if (endp == 1)
+    if (endp == active_endpoint)
     {
         if ((s_resp.tail != s_resp.head) || s_resp.full)
         {
@@ -288,6 +285,10 @@ void usb_handle_user_in_request(struct usb_endpoint *e, uint8_t *scratchpad, int
             usb_send_empty(tok);
         }
     }
+    else if (endp > 1)
+    {
+        usb_send_empty(tok);
+    }
     else
     {
         // don't send empty for endpoint 0
@@ -310,6 +311,8 @@ void usb_handle_user_data(struct usb_endpoint *e, int current_endpoint, uint8_t 
     memcpy(scratch + offset, data, len);
     e->count++;
     offset += len;
+
+    active_endpoint = current_endpoint;
 
     // if last packet
     if (offset >= DAP_PACKET_SIZE)

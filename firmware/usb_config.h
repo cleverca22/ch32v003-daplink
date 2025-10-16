@@ -2,12 +2,12 @@
 #define _USB_CONFIG_H
 
 // Defines the number of endpoints for this device. (Always add one for EP0). For two EPs, this should be 3.
-#define ENDPOINTS 2
+#define ENDPOINTS 4
 
 #define USB_PORT    D // [A,C,D] GPIO Port to use with D+, D- and DPU
-#define USB_PIN_DP  4 // [0-4] GPIO Number for USB D+ Pin
-#define USB_PIN_DM  3 // [0-4] GPIO Number for USB D- Pin
-#define USB_PIN_DPU 2 // [0-7] GPIO for feeding the 1.5k Pull-Up on USB D- Pin; Comment out if not used / tied to 3V3!
+#define USB_PIN_DP  3 // [0-4] GPIO Number for USB D+ Pin
+#define USB_PIN_DM  4 // [0-4] GPIO Number for USB D- Pin
+#define USB_PIN_DPU 5 // [0-7] GPIO for feeding the 1.5k Pull-Up on USB D- Pin; Comment out if not used / tied to 3V3!
 
 #define RV003USB_DEBUG_TIMING      0
 #define RV003USB_OPTIMIZE_FLASH    1
@@ -65,8 +65,8 @@ static const uint8_t special_hid_desc[] = {
 static const uint8_t config_descriptor[] = {
     0x09,       // bLength
     0x02,       // bDescriptorType
-    0x29, 0x00, // wTotalLength
-    1,          // bNumInterfaces
+    64, 0x00, // wTotalLength
+    2,          // bNumInterfaces
     0x01,       // gurationValue
     0x00,       // iConfiguration
     0x80,       // bmAttributes
@@ -81,7 +81,7 @@ static const uint8_t config_descriptor[] = {
     0x03, // bInterfaceClass
     0x00, // bInterfaceSubClass
     0x00, // bInterfaceProtocol
-    0x00, // iInterface
+    0x04, // iInterface
 
     // HID Descriptor
     0x09,                           // bLength
@@ -107,11 +107,39 @@ static const uint8_t config_descriptor[] = {
     0x03,       // bmAttributes (INTERRUPT)
     0x08, 0x00, // wMaxPacketSize
     1,          // bInterval
+
+    // I/F descriptor: vendor
+    0x09, // bLength
+    0x04, // bDescriptorType
+    0x01, // bInterfaceNumber
+    0x00, // bAlternateSetting
+    0x02, // bNumEndpoints
+    0xff, // bInterfaceClass
+    0x00, // bInterfaceSubClass
+    0x00, // bInterfaceProtocol
+    0x04, // iInterface
+
+    // EP Descriptor: interrupt out.
+    0x07,       // bLength
+    0x05,       // bDescriptorType
+    0x02,       // bEndpointAddress
+    0x03,       // bmAttributes (INTERRUPT)
+    0x08, 0x00, // wMaxPacketSize
+    1,          // bInterval
+
+    // EP Descriptor: interrupt in.
+    0x07,       // bLength
+    0x05,       // bDescriptorType
+    0x82,       // bEndpointAddress
+    0x03,       // bmAttributes (INTERRUPT)
+    0x08, 0x00, // wMaxPacketSize
+    1,          // bInterval
 };
 
 #define STR_MANUFACTURER u"CNLohr"
 #define STR_PRODUCT      u"RV003 CMSIS-DAP V1.3"
 #define STR_SERIAL       u"1234"
+#define STR_IFACE_NAME   u"CMSIS-DAP"
 
 struct usb_string_descriptor_struct
 {
@@ -135,6 +163,10 @@ const static struct usb_string_descriptor_struct string3 __attribute__((section(
     sizeof(STR_SERIAL),
     3,
     STR_SERIAL};
+const static struct usb_string_descriptor_struct string4 __attribute__((section(".rodata"))) = {
+    sizeof(STR_IFACE_NAME),
+    3,
+    STR_IFACE_NAME};
 
 // This table defines which descriptor data is sent for each specific
 // request from the host (in wValue and wIndex).
@@ -153,7 +185,9 @@ const static struct descriptor_list_struct
     {0x00000300, (const uint8_t *)&string0, 4},
     {0x04090301, (const uint8_t *)&string1, sizeof(STR_MANUFACTURER)},
     {0x04090302, (const uint8_t *)&string2, sizeof(STR_PRODUCT)},
-    {0x04090303, (const uint8_t *)&string3, sizeof(STR_SERIAL)}};
+    {0x04090303, (const uint8_t *)&string3, sizeof(STR_SERIAL)},
+    {0x04090304, (const uint8_t *)&string4, sizeof(STR_IFACE_NAME)}
+};
 #define DESCRIPTOR_LIST_ENTRIES ((sizeof(descriptor_list)) / (sizeof(struct descriptor_list_struct)))
 
 #endif // INSTANCE_DESCRIPTORS

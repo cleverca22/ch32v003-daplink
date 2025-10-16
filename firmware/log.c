@@ -104,7 +104,7 @@ void LOG(const LogLevel_e level, const char *tag, char *format, ...)
             indicator = 'D';
             break;
     }
-    printf(colour);
+    printf("%s", colour);
     printf("%lu %c %s: ", *s_systick, indicator, tag);
     va_list args;
     va_start(args, format);
